@@ -78,13 +78,20 @@
                     <span class="ml-2 text-xs bg-brand-50 text-brand-600 px-2.5 py-0.5 rounded-full border border-brand-100 font-medium">AI 語意搜尋</span>
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <a href="#how-it-works" class="text-sm text-slate-500 hover:text-slate-800 transition-colors font-medium">運作原理</a>
-                <span class="h-4 w-px bg-slate-200"></span>
-                <div class="flex items-center text-xs text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 font-medium">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-ping"></span>
-                    Gemini 2.5 已連線
-                </div>
+            
+            <div class="flex items-center space-x-3">
+                <a href="#how-it-works" class="hidden md:inline-block text-sm text-slate-500 hover:text-slate-800 transition-colors font-medium">運作原理</a>
+                <span class="hidden md:inline-block h-4 w-px bg-slate-200"></span>
+                
+                <!-- 🔑 API 金鑰設定按鈕 -->
+                <button 
+                    onclick="openApiKeyModal()" 
+                    class="flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-95"
+                >
+                    <iconify-icon icon="lucide:key" class="text-amber-500 text-sm"></iconify-icon>
+                    <span>設定 API 金鑰</span>
+                    <span id="key-status-dot" class="w-2 h-2 rounded-full bg-rose-500 ml-1"></span>
+                </button>
             </div>
         </div>
     </nav>
@@ -174,12 +181,12 @@
                     </div>
 
                     <!-- RGB 輸入欄 -->
-                    <div class="flex items-center space-x-1 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 text-xs text-slate-400">
-                        <span class="font-mono">R</span>
+                    <div class="flex items-center space-x-1 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 text-xs text-slate-400 font-medium">
+                        <span class="font-mono text-[10px]">R</span>
                         <input type="number" id="rgb-r" min="0" max="255" value="67" oninput="syncColorFromRgb()" class="bg-transparent border-0 w-8 text-center text-xs text-slate-700 font-bold font-mono focus:outline-none p-0" />
-                        <span>G</span>
+                        <span class="font-mono text-[10px]">G</span>
                         <input type="number" id="rgb-g" min="0" max="255" value="88" oninput="syncColorFromRgb()" class="bg-transparent border-0 w-8 text-center text-xs text-slate-700 font-bold font-mono focus:outline-none p-0" />
-                        <span>B</span>
+                        <span class="font-mono text-[10px]">B</span>
                         <input type="number" id="rgb-b" min="0" max="255" value="255" oninput="syncColorFromRgb()" class="bg-transparent border-0 w-8 text-center text-xs text-slate-700 font-bold font-mono focus:outline-none p-0" />
                     </div>
                 </div>
@@ -327,7 +334,7 @@
                     </div>
                     <h3 class="font-bold text-slate-800 text-base">2. 全域色彩極速套用</h3>
                     <p class="text-sm text-slate-500 mt-2">
-                        首創調色盤 + Hex + RGB 雙向同步同步技術，您調整色彩的瞬間，畫面圖示與未來複製、下載的圖檔就會立刻變成對應顏色！
+                        首創調色盤 + Hex + RGB 雙向同步技術，您調整色彩的瞬間，畫面圖示與未來複製、下載的圖檔就會立刻變成對應顏色！
                     </p>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
@@ -354,6 +361,56 @@
 
     <!-- 自訂吐司訊息通知器 -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- 🔑 API Key 設定 Modal -->
+    <div id="api-key-modal" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" onclick="closeApiKeyModal()"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-2xl animate__animated animate__zoomIn animate__faster">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center space-x-2">
+                        <iconify-icon icon="lucide:key" class="text-lg text-amber-500"></iconify-icon>
+                        <h3 class="font-bold text-slate-800">設定您的 Gemini API 金鑰</h3>
+                    </div>
+                    <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-50 transition-colors">
+                        <iconify-icon icon="lucide:x" class="text-lg"></iconify-icon>
+                    </button>
+                </div>
+                
+                <div class="py-4 space-y-4">
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        本網頁在 GitHub Pages / 本機環境執行時，需要連線至 Google AI 進行中文語意翻譯。請輸入您個人的 **Gemini API 金鑰**：
+                    </p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">您的 API 金鑰 (API Key)</label>
+                        <input 
+                            type="password" 
+                            id="user-api-key-input" 
+                            placeholder="AIzaSy..." 
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-brand-500 font-mono"
+                        />
+                    </div>
+                    
+                    <div class="bg-amber-50 border border-amber-100 p-3.5 rounded-xl">
+                        <h4 class="text-xs font-bold text-amber-800 flex items-center gap-1">
+                            <iconify-icon icon="lucide:help-circle"></iconify-icon>
+                            <span>如何免費獲取金鑰？</span>
+                        </h4>
+                        <ol class="list-decimal list-inside text-[11px] text-amber-700 mt-1.5 space-y-1">
+                            <li>前往 <a href="https://aistudio.google.com/" target="_blank" class="underline font-bold hover:text-amber-900">Google AI Studio</a></li>
+                            <li>登入您的 Google 帳號</li>
+                            <li>點選「Create API Key」，建立一組免費金鑰。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+                    <button onclick="closeApiKeyModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition-colors">取消</button>
+                    <button onclick="saveUserApiKey()" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors">儲存金鑰</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 客製化編輯抽屜/Modal -->
     <div id="editor-modal" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
@@ -463,20 +520,65 @@
 
 
     <script>
-        // 1. 初始化全域變數與 API 整合
+        // 1. 初始化金鑰系統
+        // ⚠️ 如果您自己部署到 GitHub，可直接在下方雙引號中填入您的 Google API 金鑰，就免去每次在網頁中輸入金鑰。
         const apiKey = ""; 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // 動態存儲使用者在 UI 中輸入的金鑰
+        let runtimeUserKey = "";
+
+        // 智慧金鑰解析器
+        function getActiveApiKey() {
+            return runtimeUserKey || apiKey;
+        }
+
+        // 初始化檢查金鑰狀態並更新導航列燈泡
+        function updateKeyStatusUI() {
+            const currentKey = getActiveApiKey();
+            const dot = document.getElementById('key-status-dot');
+            if (currentKey) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500 ml-1";
+                dot.setAttribute('title', '金鑰已儲存');
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-rose-500 ml-1 animate-pulse";
+                dot.setAttribute('title', '尚未配置 API 金鑰');
+            }
+        }
+
+        // 儲存金鑰邏輯
+        function saveUserApiKey() {
+            const val = document.getElementById('user-api-key-input').value.trim();
+            if (val) {
+                runtimeUserKey = val;
+                updateKeyStatusUI();
+                closeApiKeyModal();
+                showToast("API 金鑰設定成功！現在可以正常搜尋囉。", "success");
+            } else {
+                showToast("請輸入正確的金鑰格式！", "error");
+            }
+        }
+
+        // 金鑰設定視窗管理
+        function openApiKeyModal() {
+            document.getElementById('user-api-key-input').value = runtimeUserKey;
+            document.getElementById('api-key-modal').classList.remove('hidden');
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('api-key-modal').classList.add('hidden');
+        }
 
         // 搜尋主狀態儲存
         let searchState = {
             keywords: [],
             explanation: '',
-            iconsByKeyword: {}, // 格式: { 'keyword': [icons...] }
+            iconsByKeyword: {},
             activeKeywordIndex: 0,
             activeFilteredIcons: [],
             selectedIconName: null,
             gridBackground: false,
-            customColor: '#4358ff', // 預設品牌藍
+            customColor: '#4358ff',
             customSize: 48,
         };
 
@@ -499,7 +601,6 @@
         function setGlobalColor(hexColor) {
             searchState.customColor = hexColor;
             
-            // 更新色彩控制器 UI
             document.getElementById('global-color-picker').value = hexColor;
             document.getElementById('global-hex-input').value = hexColor.replace('#', '');
             
@@ -510,7 +611,6 @@
                 document.getElementById('rgb-b').value = rgb.b;
             }
 
-            // 【核心特點】：即時更新目前主網格中所有渲染完成的圖示顏色
             updateAllRenderedIconsColor(hexColor);
         }
 
@@ -529,7 +629,6 @@
             let g = parseInt(document.getElementById('rgb-g').value) || 0;
             let b = parseInt(document.getElementById('rgb-b').value) || 0;
 
-            // 限制範圍 0 - 255
             r = Math.max(0, Math.min(255, r));
             g = Math.max(0, Math.min(255, g));
             b = Math.max(0, Math.min(255, b));
@@ -561,7 +660,6 @@
             icons.forEach(icon => {
                 icon.style.color = color;
             });
-            // 同時更新彈出視窗(若開啟)
             if (!document.getElementById('editor-modal').classList.contains('hidden')) {
                 updatePreviewFromControls();
             }
@@ -569,7 +667,15 @@
 
         // 5. 呼叫 Gemini 2.5 Flash API (語意理解)
         async function translateChineseToKeywords(chineseQuery) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const currentApiKey = getActiveApiKey();
+            
+            // 阻擋空白金鑰防止無用請求
+            if (!currentApiKey) {
+                openApiKeyModal();
+                throw new Error("尚未設定 API 金鑰！請在彈出視窗中貼上您的 Google Gemini 金鑰。");
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${currentApiKey}`;
             
             const payload = {
                 contents: [{
@@ -619,6 +725,11 @@ JSON 回覆格式範例：
                         body: JSON.stringify(payload)
                     });
                     
+                    if (response.status === 403) {
+                        openApiKeyModal();
+                        throw new Error("HTTP 403 錯誤。您輸入的 API 金鑰可能無效，或是不支援目前的 Gemini-2.5 預覽模型。請重新檢查金鑰！");
+                    }
+                    
                     if (!response.ok) {
                         throw new Error(`HTTP ${response.status}`);
                     }
@@ -630,6 +741,10 @@ JSON 回覆格式範例：
                     }
                     throw new Error("API 回傳為空");
                 } catch (error) {
+                    // 若為 403 錯誤或金鑰沒填，不進行退避重試，直接中斷拋出
+                    if (error.message.includes("403") || error.message.includes("金鑰")) {
+                        throw error;
+                    }
                     if (attempt === 4) {
                         throw new Error(`連線到 AI 翻譯服務失敗，請確認網路或稍後再試。(${error.message})`);
                     }
@@ -696,7 +811,7 @@ JSON 回覆格式範例：
 
             } catch (err) {
                 document.getElementById('loader-section').classList.add('hidden');
-                showToast(`搜尋過程發生錯誤: ${err.message}`, 'error');
+                showToast(`${err.message}`, 'error');
                 console.error(err);
             }
         }
@@ -803,7 +918,6 @@ JSON 回覆格式範例：
             document.getElementById('editor-modal').classList.remove('hidden');
             document.getElementById('modal-icon-subtitle').innerText = iconName;
             
-            // 預設將滑桿設定為當前的 Size
             document.getElementById('icon-size-slider').value = searchState.customSize;
             
             updatePreviewFromControls();
@@ -863,7 +977,6 @@ JSON 回覆格式範例：
         function svgToPngBlob(svgText, size) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
-                // 為了安全以及正確渲染，轉為 base64 的 SVG Data URL
                 const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
                 const url = URL.createObjectURL(svgBlob);
                 
@@ -898,13 +1011,12 @@ JSON 回覆格式範例：
         async function copyIconAsPngDirect(iconName) {
             const [prefix, name] = iconName.split(':');
             const color = searchState.customColor;
-            const size = 128; // 直接快捷複製，提供中等清晰解析度方便在簡報與通訊貼上
+            const size = 128; 
 
             try {
                 const svgText = await fetchSVGSource(prefix, name, color, size);
                 const blob = await svgToPngBlob(svgText, size);
                 
-                // 使用現代 Clipboard API 複製 PNG 圖片
                 await navigator.clipboard.write([
                     new ClipboardItem({
                         [blob.type]: blob
@@ -913,7 +1025,6 @@ JSON 回覆格式範例：
                 showToast(`已成功將 "${name}" (PNG) 複製至您的剪貼簿！`, 'success');
             } catch (err) {
                 console.warn("直接寫入剪貼簿遭 iframe 限制，轉為自動為您下載該 PNG！", err);
-                // 瀏覽器安全防護（通常 iframe 或未授權的剪貼簿寫入會發生錯誤），此處採用無縫下載替代方案
                 await downloadPngDirectly(prefix, name, color, size);
             }
         }
@@ -1019,7 +1130,7 @@ JSON 回覆格式範例：
             return 'bg-slate-100 text-slate-500 border border-slate-200';
         }
 
-        // 自訂動態 Toast 通知系統 (不使用 Alert)
+        // 自訂動態 Toast 通知系統
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -1049,7 +1160,12 @@ JSON 回覆格式範例：
                 setTimeout(() => {
                     toast.remove();
                 }, 400);
-            }, 3500);
+            }, 4000);
+        }
+
+        // 頁面初次載入時
+        window.onload = function() {
+            updateKeyStatusUI();
         }
     </script>
 </body>

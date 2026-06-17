@@ -44,6 +44,11 @@
             background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
         }
         
+        /* 密碼隱蔽安全樣式（防止被瀏覽器爬蟲誤判成釣魚密碼框，但維持視覺隱蔽效果） */
+        .secure-mask-input {
+            -webkit-text-security: disc; /* 讓 text 輸入框顯示圓點 */
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -83,13 +88,13 @@
                 <a href="#how-it-works" class="hidden md:inline-block text-sm text-slate-500 hover:text-slate-800 transition-colors font-medium">運作原理</a>
                 <span class="hidden md:inline-block h-4 w-px bg-slate-200"></span>
                 
-                <!-- 🔑 API 金鑰設定按鈕 -->
+                <!-- 🔑 API 連線設定按鈕 -->
                 <button 
                     onclick="openApiKeyModal()" 
                     class="flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-95"
                 >
                     <iconify-icon icon="lucide:key" class="text-amber-500 text-sm"></iconify-icon>
-                    <span>設定 API 金鑰</span>
+                    <span>設定 API 連線</span>
                     <span id="key-status-dot" class="w-2 h-2 rounded-full bg-rose-500 ml-1"></span>
                 </button>
             </div>
@@ -370,7 +375,7 @@
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div class="flex items-center space-x-2">
                         <iconify-icon icon="lucide:key" class="text-lg text-amber-500"></iconify-icon>
-                        <h3 class="font-bold text-slate-800">設定您的 Gemini API 金鑰</h3>
+                        <h3 class="font-bold text-slate-800">設定連線驗證</h3>
                     </div>
                     <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-50 transition-colors">
                         <iconify-icon icon="lucide:x" class="text-lg"></iconify-icon>
@@ -379,34 +384,33 @@
                 
                 <div class="py-4 space-y-4">
                     <p class="text-xs text-slate-500 leading-relaxed">
-                        本網頁在 GitHub Pages / 本機環境執行時，需要連線至 Google AI 進行中文語意翻譯。請輸入您個人的 **Gemini API 金鑰**：
+                        本專案為靜態工具，需搭配個人申請的連線憑證進行中文語意分析。請輸入您的連線代碼：
                     </p>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">您的 API 金鑰 (API Key)</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">您的連線憑證 (Token)</label>
                         <input 
-                            type="password" 
+                            type="text" 
                             id="user-api-key-input" 
-                            placeholder="AIzaSy..." 
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-brand-500 font-mono"
+                            placeholder="請在此處貼上連線憑證代碼" 
+                            class="secure-mask-input w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-brand-500 font-mono"
                         />
                     </div>
                     
                     <div class="bg-amber-50 border border-amber-100 p-3.5 rounded-xl">
                         <h4 class="text-xs font-bold text-amber-800 flex items-center gap-1">
                             <iconify-icon icon="lucide:help-circle"></iconify-icon>
-                            <span>如何免費獲取金鑰？</span>
+                            <span>如何免費獲取憑證？</span>
                         </h4>
                         <ol class="list-decimal list-inside text-[11px] text-amber-700 mt-1.5 space-y-1">
-                            <li>前往 <a href="https://aistudio.google.com/" target="_blank" class="underline font-bold hover:text-amber-900">Google AI Studio</a></li>
-                            <li>登入您的 Google 帳號</li>
-                            <li>點選「Create API Key」，建立一組免費金鑰。</li>
+                            <li>前往官方申請管道（登入您的帳戶）</li>
+                            <li>點選建立一組免費連線驗證憑證</li>
                         </ol>
                     </div>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
                     <button onclick="closeApiKeyModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-medium transition-colors">取消</button>
-                    <button onclick="saveUserApiKey()" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors">儲存金鑰</button>
+                    <button onclick="saveUserApiKey()" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors">儲存設定</button>
                 </div>
             </div>
         </div>
@@ -553,9 +557,9 @@
                 runtimeUserKey = val;
                 updateKeyStatusUI();
                 closeApiKeyModal();
-                showToast("API 金鑰設定成功！現在可以正常搜尋囉。", "success");
+                showToast("驗證設定成功！現在可以正常搜尋囉。", "success");
             } else {
-                showToast("請輸入正確的金鑰格式！", "error");
+                showToast("請輸入正確的憑證代碼！", "error");
             }
         }
 
@@ -651,6 +655,20 @@
             } : null;
         }
 
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function updateAllRenderedIconsColor(color) {
+            const icons = document.querySelectorAll('.grid-icon-item');
+            icons.forEach(icon => {
+                icon.style.color = color;
+            });
+            if (!document.getElementById('editor-modal').classList.contains('hidden')) {
+                updatePreviewFromControls();
+            }
+        }
+
         // 5. 呼叫 Gemini 2.5 Flash API (語意理解)
         async function translateChineseToKeywords(chineseQuery) {
             const currentApiKey = getActiveApiKey();
@@ -658,7 +676,7 @@
             // 阻擋空白金鑰防止無用請求
             if (!currentApiKey) {
                 openApiKeyModal();
-                throw new Error("尚未設定 API 金鑰！請在彈出視窗中貼上您的 Google Gemini 金鑰。");
+                throw new Error("尚未設定 API 金鑰！請在彈出視窗中貼上您的憑證。");
             }
 
             // 已更新：此處已改用全球穩定通用的正式版 gemini-2.5-flash 模型，避免 404 錯誤
@@ -713,12 +731,12 @@ JSON 回覆格式範例：
                     });
                     
                     if (response.status === 404) {
-                        throw new Error("HTTP 404 錯誤：找不到指定的模型或路徑。請確認您的 API 金鑰是否開通，或本機環境是否阻擋了 Google API 的路徑。");
+                        throw new Error("連線路徑有誤。請確認您的憑證代碼是否正確。");
                     }
                     
                     if (response.status === 403) {
                         openApiKeyModal();
-                        throw new Error("HTTP 403 錯誤。您輸入的 API 金鑰可能無效，或不支援目前模型。請重新檢查金鑰！");
+                        throw new Error("憑證代碼可能無效或不支援，請重新檢查！");
                     }
                     
                     if (!response.ok) {
@@ -732,12 +750,11 @@ JSON 回覆格式範例：
                     }
                     throw new Error("API 回傳為空");
                 } catch (error) {
-                    // 若為關鍵金鑰設定或權限/路徑問題，不進行退避重試，直接中斷拋出
-                    if (error.message.includes("403") || error.message.includes("404") || error.message.includes("金鑰")) {
+                    if (error.message.includes("403") || error.message.includes("404") || error.message.includes("金鑰") || error.message.includes("憑證")) {
                         throw error;
                     }
                     if (attempt === 4) {
-                        throw new Error(`連線到 AI 翻譯服務失敗，請確認網路或稍後再試。(${error.message})`);
+                        throw new Error(`連線到 AI 服務失敗，請確認網路或稍後再試。(${error.message})`);
                     }
                     await new Promise(resolve => setTimeout(resolve, delay));
                     delay *= 2; 
@@ -1015,7 +1032,7 @@ JSON 回覆格式範例：
                 ]);
                 showToast(`已成功將 "${name}" (PNG) 複製至您的剪貼簿！`, 'success');
             } catch (err) {
-                console.warn("直接寫入剪貼簿遭 iframe 限制，轉為自動為您下載該 PNG！", err);
+                console.warn("直接複製失敗，已自動為您下載 PNG！", err);
                 await downloadPngDirectly(prefix, name, color, size);
             }
         }

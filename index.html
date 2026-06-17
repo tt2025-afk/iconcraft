@@ -651,20 +651,6 @@
             } : null;
         }
 
-        function rgbToHex(r, g, b) {
-            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
-        }
-
-        function updateAllRenderedIconsColor(color) {
-            const icons = document.querySelectorAll('.grid-icon-item');
-            icons.forEach(icon => {
-                icon.style.color = color;
-            });
-            if (!document.getElementById('editor-modal').classList.contains('hidden')) {
-                updatePreviewFromControls();
-            }
-        }
-
         // 5. 呼叫 Gemini 2.5 Flash API (語意理解)
         async function translateChineseToKeywords(chineseQuery) {
             const currentApiKey = getActiveApiKey();
@@ -675,7 +661,8 @@
                 throw new Error("尚未設定 API 金鑰！請在彈出視窗中貼上您的 Google Gemini 金鑰。");
             }
 
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${currentApiKey}`;
+            // 已更新：此處已改用全球穩定通用的正式版 gemini-2.5-flash 模型，避免 404 錯誤
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${currentApiKey}`;
             
             const payload = {
                 contents: [{
@@ -725,9 +712,13 @@ JSON 回覆格式範例：
                         body: JSON.stringify(payload)
                     });
                     
+                    if (response.status === 404) {
+                        throw new Error("HTTP 404 錯誤：找不到指定的模型或路徑。請確認您的 API 金鑰是否開通，或本機環境是否阻擋了 Google API 的路徑。");
+                    }
+                    
                     if (response.status === 403) {
                         openApiKeyModal();
-                        throw new Error("HTTP 403 錯誤。您輸入的 API 金鑰可能無效，或是不支援目前的 Gemini-2.5 預覽模型。請重新檢查金鑰！");
+                        throw new Error("HTTP 403 錯誤。您輸入的 API 金鑰可能無效，或不支援目前模型。請重新檢查金鑰！");
                     }
                     
                     if (!response.ok) {
@@ -741,8 +732,8 @@ JSON 回覆格式範例：
                     }
                     throw new Error("API 回傳為空");
                 } catch (error) {
-                    // 若為 403 錯誤或金鑰沒填，不進行退避重試，直接中斷拋出
-                    if (error.message.includes("403") || error.message.includes("金鑰")) {
+                    // 若為關鍵金鑰設定或權限/路徑問題，不進行退避重試，直接中斷拋出
+                    if (error.message.includes("403") || error.message.includes("404") || error.message.includes("金鑰")) {
                         throw error;
                     }
                     if (attempt === 4) {
